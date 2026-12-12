@@ -1,0 +1,15 @@
+digraph architecture {
+graph [rankdir=TB,bgcolor="white",pad="0.28",nodesep=0.45,ranksep=0.48,dpi=160]
+node [shape=box,style="rounded,filled",color="#678399",fontname="DejaVu Sans",fontsize=13,margin="0.18,0.13",fillcolor="#edf3f8"]
+edge [color="#526b7a",fontname="DejaVu Sans",fontsize=11,arrowsize=.72]
+hr [label="Polar H10\nChest electrodes"]
+rr [label="Vernier Go Direct belt\nTorso expansion"]
+subgraph cluster_pc {label="Windows PC";fontname="DejaVu Sans";fontsize=14;color="#889ca8";style="rounded"; margin=14;
+h [label="HR parser\nContact and age checks",fillcolor="#eaf3ed"]
+r [label="Force processing\n30 s peak intervals",fillcolor="#eaf3ed"]
+b [label="Bridge\nIndependent channel states",fillcolor="#eaf3ed"]
+u [label="Unity OpenXR client\nDisplay and End control",fillcolor="#f5e9ed"]
+h->b;r->b;b->u [label="1 Hz loopback UDP"]; u->b [label="Start / Stop (TCP)",constraint=false]}
+v [label="Tethered VR headset\nSeated participant",fillcolor="#f5e9ed"]
+hr->h[label="BLE · beats/min"];rr->r[label="BLE · force (N)"];u->v[label="PC VR runtime"];{rank=same;hr;rr}{rank=same;h;r}
+}
