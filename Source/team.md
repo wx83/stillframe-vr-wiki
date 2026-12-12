@@ -4,7 +4,7 @@
 <h2>Weihan Xu</h2>
 <p class="roles"><span>Project manager</span><span>Budget manager</span><span>Hardware &amp; test engineer</span><span>VR software engineer</span></p>
 <p>University of Washington · Electrical &amp; Computer Engineering</p>
-<p><b>Contact:</b> EE 496 Canvas Inbox</p>
+<p><b>Contact:</b> <a href="mailto:wx35@uw.edu">wx35@uw.edu</a></p>
 </div>
 </div>
 
