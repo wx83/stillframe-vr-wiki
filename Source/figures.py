@@ -98,7 +98,7 @@ def roles():
     save(fig, "fig-roles.svg")
 
 
-# One-month schedule shared by the charter and plan figures.
+# One-month schedule shared by the plan figures.
 # Working days D1-D20 (4 weeks x 5 days); (code, name, first day, last day, hours, phase)
 PACKAGES = [
     ("1.1", "Scenario & stakeholders", 1, 2, 4, 0), ("1.2", "Requirements baseline", 2, 4, 5, 0),
@@ -125,33 +125,6 @@ def week_hours():
         for d in range(d0, d1 + 1):
             h[(d - 1) // 5] += hrs / (d1 - d0 + 1)
     return [round(x) for x in h]
-
-
-# (c) Team charter: milestones on the one-month line
-def milestones():
-    W, H = 12, 4.8
-    fig, ax = canvas(W, H)
-    x = lambda d: 0.5 + (d - 1) * (W - 1.0) / (DAYS - 1)
-    for k in range(4):
-        ax.add_patch(Rectangle((x(5 * k + 1) - 0.27, 1.62), x(5 * k + 5) - x(5 * k + 1) + 0.54, 0.95,
-                               fc=PALE if k % 2 == 0 else "white", ec="none"))
-        ax.text((x(5 * k + 1) + x(5 * k + 5)) / 2, 1.7, f"Week {k + 1}", ha="center", va="bottom",
-                fontsize=9.5, weight="bold", color=MUTED)
-    ax.plot([x(1), x(DAYS)], [2.3, 2.3], color=GRID, lw=6, solid_capstyle="round")
-    for d in range(1, DAYS + 1):
-        ax.text(x(d), 2.12, f"D{d}", ha="center", va="top", fontsize=8, color=MUTED)
-    for i, (d, name, done) in enumerate(GATES):
-        up = i % 2 == 0
-        ax.plot(x(d), 2.3, marker="D", ms=13, color=PHASE[i] if i < 4 else PLUM)
-        y = 2.95 if up else 0.0
-        ax.plot([x(d), x(d)], [2.45 if up else 1.62, y if up else y + 1.2], color=GRID, lw=1.2)
-        bx = min(max(x(d) - 1.15, 0.0), W - 2.3)
-        ax.add_patch(FancyBboxPatch((bx, y), 2.3, 1.2, boxstyle="round,pad=0,rounding_size=0.08",
-                                    fc="white", ec=GRID, lw=1.2))
-        ax.text(bx + 1.15, y + 1.0, f"{name}  ·  Day {d}", ha="center", va="center", fontsize=10.5,
-                weight="bold", color=NAVY)
-        ax.text(bx + 1.15, y + 0.78, wrap(done, 30), ha="center", va="top", fontsize=9, color=INK, linespacing=1.3)
-    save(fig, "fig-milestones.svg")
 
 
 # (d) Project plan: work breakdown structure
@@ -514,7 +487,7 @@ def fmea():
     save(fig, "fig-fmea.svg")
 
 
-FIGURES = [roles, milestones, wbs, gantt, stakeholders, requirements, conops, pugh, utility, breathing, states, trace, fmea]
+FIGURES = [roles, wbs, gantt, stakeholders, requirements, conops, pugh, utility, breathing, states, trace, fmea]
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
