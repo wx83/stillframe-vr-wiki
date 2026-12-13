@@ -3,6 +3,7 @@
 Pages are the Markdown files listed in PAGES; figures come from figures.py;
 static files come from assets/. GitHub Actions runs this on every push.
 """
+import hashlib
 import os
 import pathlib
 import re
@@ -73,8 +74,15 @@ def main():
             f'<a {"aria-current=page " if k == current else ""}href="{url(k)}">{escape(t)}</a>'
             for k, t in PAGES) + "</nav>")
 
+    # Add a content hash to every local file link so browsers never show a cached old figure.
+    version = {f.name: hashlib.sha1(f.read_bytes()).hexdigest()[:8] for f in OUT.iterdir() if f.is_file()}
+
+    def bust(html):
+        return re.sub(r'(src|href)="([^"?#:]+\.(?:svg|png|css|js))"',
+                      lambda m: f'{m[1]}="{m[2]}?v={version[m[2]]}"' if m[2] in version else m[0], html)
+
     for i, (key, title) in enumerate(PAGES):
-        (OUT / url(key)).write_text(page(i, key, title, nav))
+        (OUT / url(key)).write_text(bust(page(i, key, title, nav)))
     (OUT / ".nojekyll").write_text("")
     print(f"{len(PAGES)} pages built in {OUT}")
 
