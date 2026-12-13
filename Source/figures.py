@@ -98,6 +98,35 @@ def roles():
     save(fig, "fig-roles.svg")
 
 
+# (c) Team charter: milestones on a 12-week line
+def milestones():
+    ms = [  # (week, name, what is done by then)
+        (2, "SRR", "Requirements, acceptance measures and equipment requests frozen"),
+        (4, "PDR", "Concept chosen from the trade study; both sensors stream to the PC"),
+        (7, "CDR", "Interfaces, estimator and fault behaviour frozen"),
+        (9, "Test release", "Bench dry run and stop drill passed; volunteer tests may start"),
+        (12, "Final review", "Demo, wiki and verification matrix: every row pass, fail or untested"),
+    ]
+    W, H = 12, 4.6
+    fig, ax = canvas(W, H)
+    x = lambda w: 0.5 + (w - 1) * (W - 1.0) / 11
+    ax.plot([x(1), x(12)], [2.3, 2.3], color=GRID, lw=6, solid_capstyle="round")
+    for w in range(1, 13):
+        ax.text(x(w), 1.98, f"W{w}", ha="center", va="top", fontsize=9.5, color=MUTED)
+    for i, (w, name, done) in enumerate(ms):
+        up = i % 2 == 0
+        ax.plot(x(w), 2.3, marker="D", ms=13, color=PHASE[i % 4] if i < 4 else PLUM)
+        y = 2.75 if up else 0.15
+        ax.plot([x(w), x(w)], [2.45 if up else 1.6, y if up else y + 1.2], color=GRID, lw=1.2)
+        bx = min(max(x(w) - 1.15, 0.0), W - 2.3)
+        ax.add_patch(FancyBboxPatch((bx, y), 2.3, 1.2, boxstyle="round,pad=0,rounding_size=0.08",
+                                    fc="white", ec=GRID, lw=1.2))
+        ax.text(bx + 1.15, y + 1.0, f"{name}  ·  W{w}", ha="center", va="center", fontsize=10.5,
+                weight="bold", color=NAVY)
+        ax.text(bx + 1.15, y + 0.78, wrap(done, 30), ha="center", va="top", fontsize=9, color=INK, linespacing=1.3)
+    save(fig, "fig-milestones.svg")
+
+
 # (d) Project plan: work breakdown structure
 def wbs():
     groups = [
@@ -471,7 +500,7 @@ def fmea():
     save(fig, "fig-fmea.svg")
 
 
-FIGURES = [roles, wbs, gantt, stakeholders, requirements, conops, pugh, utility, breathing, states, trace, fmea]
+FIGURES = [roles, milestones, wbs, gantt, stakeholders, requirements, conops, pugh, utility, breathing, states, trace, fmea]
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
