@@ -37,9 +37,6 @@ COVER = ('<div class="cover"><div><h2>Two measurements, one headset</h2><p>Heart
          'in seated VR, with a clear signal when either is lost.</p></div>'
          '<img src="placement.svg" alt="Two body-worn sensors beneath a VR headset"></div>')
 
-SEARCH = ("Stillframe VR engineering design wiki for an EE 496 system synthesis project: a seated VR headset panel "
-          "showing heart rate and breathing rate from two wearable sensors. Pages cover team, plan, requirements, "
-          "CONOPS, trade study, design, test plan, risks, constraints and standards, mostly as diagrams and charts.")
 
 
 def url(key):
@@ -54,7 +51,7 @@ def page(i, key, title, nav):
         body = COVER + body
     links = "".join(f'<a href="{url(PAGES[j][0])}">{p} {escape(PAGES[j][1])}</a>'
                     for j, p in ((i - 1, "‹"), (i + 1, "Next ·")) if 0 <= j < len(PAGES))
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(title)} | Stillframe VR</title><meta name="claude:search" content="{SEARCH}"><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css"></head><body><header><a href="index.html"><img src="logo.svg" alt="">Stillframe VR</a><span>EE 496 · System synthesis</span></header><details class="mobile"><summary>Browse wiki</summary>{nav(key)}</details><div class="layout"><aside>{nav(key)}</aside><main><h1>{escape(title)}</h1><article>{body}</article><footer class="next">{links}</footer></main></div></body></html>"""
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(title)} | Stillframe VR</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css"></head><body><header><a href="index.html"><img src="logo.svg" alt="">Stillframe VR</a><span>EE 496 · System synthesis</span></header><details class="mobile"><summary>Browse wiki</summary>{nav(key)}</details><div class="layout"><aside>{nav(key)}</aside><main><h1>{escape(title)}</h1><article>{body}</article><footer class="next">{links}</footer></main></div></body></html>"""
 
 
 def main():
