@@ -1,4 +1,4 @@
-Stillframe VR shows a seated VR user their **heart rate** and **breathing rate** inside the headset, and makes it obvious when either reading drops out. It is a 12-week build: two chest sensors, a lab PC and a PC-tethered OpenXR headset.
+Stillframe VR shows a seated VR user their **heart rate** and **breathing rate** inside the headset, and makes it obvious when either reading drops out. It is a one-month (4-week) build: two chest sensors, a lab PC and a PC-tethered OpenXR headset.
 
 ## Use cases
 

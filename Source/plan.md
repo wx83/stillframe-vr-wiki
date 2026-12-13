@@ -1,3 +1,5 @@
+One month: 20 working days, about 20 h per week (72 h scheduled + 8 h reserve). Sensors are ordered or borrowed on Day 1 so delivery does not block PDR.
+
 ## Work breakdown structure
 
 ![Work breakdown structure](fig-wbs.svg)

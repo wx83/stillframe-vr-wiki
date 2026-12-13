@@ -98,30 +98,57 @@ def roles():
     save(fig, "fig-roles.svg")
 
 
-# (c) Team charter: milestones on a 12-week line
+# One-month schedule shared by the charter and plan figures.
+# Working days D1-D20 (4 weeks x 5 days); (code, name, first day, last day, hours, phase)
+PACKAGES = [
+    ("1.1", "Scenario & stakeholders", 1, 2, 4, 0), ("1.2", "Requirements baseline", 2, 4, 5, 0),
+    ("2.1", "Trade study & interfaces", 4, 6, 6, 1), ("2.2", "Sensors & link checks", 1, 7, 6, 1),
+    ("3.1", "Sensor adapters & replay", 6, 10, 10, 2), ("3.2", "Estimator & VR display", 8, 12, 10, 2),
+    ("3.3", "Integrated session", 11, 14, 8, 2), ("4.1", "Test readiness", 13, 15, 5, 3),
+    ("4.2", "Verification & validation", 15, 18, 11, 3), ("4.3", "Demo, wiki & handover", 18, 20, 7, 3),
+]
+PHASES = ["1  Project definition", "2  Architecture", "3  Implementation", "4  Evidence & delivery"]
+RESERVE = 8
+GATES = [  # (day, name, what is done by then)
+    (4, "SRR", "Requirements, acceptance measures and equipment requests frozen"),
+    (7, "PDR", "Concept chosen from the trade study; both sensors stream to the PC"),
+    (11, "CDR", "Interfaces, estimator and fault behaviour frozen"),
+    (15, "Test release", "Bench dry run and stop drill passed; volunteer tests may start"),
+    (20, "Final review", "Demo, wiki and verification matrix: every row pass, fail or untested"),
+]
+DAYS = 20
+
+
+def week_hours():
+    h = [0.0] * 4
+    for *_, d0, d1, hrs, _ in PACKAGES:
+        for d in range(d0, d1 + 1):
+            h[(d - 1) // 5] += hrs / (d1 - d0 + 1)
+    return [round(x) for x in h]
+
+
+# (c) Team charter: milestones on the one-month line
 def milestones():
-    ms = [  # (week, name, what is done by then)
-        (2, "SRR", "Requirements, acceptance measures and equipment requests frozen"),
-        (4, "PDR", "Concept chosen from the trade study; both sensors stream to the PC"),
-        (7, "CDR", "Interfaces, estimator and fault behaviour frozen"),
-        (9, "Test release", "Bench dry run and stop drill passed; volunteer tests may start"),
-        (12, "Final review", "Demo, wiki and verification matrix: every row pass, fail or untested"),
-    ]
-    W, H = 12, 4.6
+    W, H = 12, 4.8
     fig, ax = canvas(W, H)
-    x = lambda w: 0.5 + (w - 1) * (W - 1.0) / 11
-    ax.plot([x(1), x(12)], [2.3, 2.3], color=GRID, lw=6, solid_capstyle="round")
-    for w in range(1, 13):
-        ax.text(x(w), 1.98, f"W{w}", ha="center", va="top", fontsize=9.5, color=MUTED)
-    for i, (w, name, done) in enumerate(ms):
+    x = lambda d: 0.5 + (d - 1) * (W - 1.0) / (DAYS - 1)
+    for k in range(4):
+        ax.add_patch(Rectangle((x(5 * k + 1) - 0.27, 1.62), x(5 * k + 5) - x(5 * k + 1) + 0.54, 0.95,
+                               fc=PALE if k % 2 == 0 else "white", ec="none"))
+        ax.text((x(5 * k + 1) + x(5 * k + 5)) / 2, 1.7, f"Week {k + 1}", ha="center", va="bottom",
+                fontsize=9.5, weight="bold", color=MUTED)
+    ax.plot([x(1), x(DAYS)], [2.3, 2.3], color=GRID, lw=6, solid_capstyle="round")
+    for d in range(1, DAYS + 1):
+        ax.text(x(d), 2.12, f"D{d}", ha="center", va="top", fontsize=8, color=MUTED)
+    for i, (d, name, done) in enumerate(GATES):
         up = i % 2 == 0
-        ax.plot(x(w), 2.3, marker="D", ms=13, color=PHASE[i % 4] if i < 4 else PLUM)
-        y = 2.75 if up else 0.15
-        ax.plot([x(w), x(w)], [2.45 if up else 1.6, y if up else y + 1.2], color=GRID, lw=1.2)
-        bx = min(max(x(w) - 1.15, 0.0), W - 2.3)
+        ax.plot(x(d), 2.3, marker="D", ms=13, color=PHASE[i] if i < 4 else PLUM)
+        y = 2.95 if up else 0.0
+        ax.plot([x(d), x(d)], [2.45 if up else 1.62, y if up else y + 1.2], color=GRID, lw=1.2)
+        bx = min(max(x(d) - 1.15, 0.0), W - 2.3)
         ax.add_patch(FancyBboxPatch((bx, y), 2.3, 1.2, boxstyle="round,pad=0,rounding_size=0.08",
                                     fc="white", ec=GRID, lw=1.2))
-        ax.text(bx + 1.15, y + 1.0, f"{name}  ·  W{w}", ha="center", va="center", fontsize=10.5,
+        ax.text(bx + 1.15, y + 1.0, f"{name}  ·  Day {d}", ha="center", va="center", fontsize=10.5,
                 weight="bold", color=NAVY)
         ax.text(bx + 1.15, y + 0.78, wrap(done, 30), ha="center", va="top", fontsize=9, color=INK, linespacing=1.3)
     save(fig, "fig-milestones.svg")
@@ -129,65 +156,52 @@ def milestones():
 
 # (d) Project plan: work breakdown structure
 def wbs():
-    groups = [
-        ("1  Project definition", [("1.1", "Scenario & stakeholders", 6), ("1.2", "Requirements baseline", 7)]),
-        ("2  Architecture", [("2.1", "Trade study & interfaces", 8), ("2.2", "Sensors & link checks", 8)]),
-        ("3  Implementation", [("3.1", "Sensor adapters & replay", 12), ("3.2", "Estimator & VR display", 12),
-                               ("3.3", "Integrated session", 9)]),
-        ("4  Evidence & delivery", [("4.1", "Test readiness", 6), ("4.2", "Verification & validation", 12),
-                                    ("4.3", "Demo, wiki & handover", 8)]),
-    ]
     W, H = 12, 5.0
     fig, ax = canvas(W, H)
-    total = sum(h for _, kids in groups for *_, h in kids)
-    box(ax, W / 2 - 1.9, 4.3, 3.8, 0.62, f"Stillframe VR prototype\n{total} h scheduled + 8 h reserve",
+    total = sum(p[4] for p in PACKAGES)
+    box(ax, W / 2 - 2.1, 4.3, 4.2, 0.62, f"Stillframe VR prototype · 4 weeks\n{total} h scheduled + {RESERVE} h reserve",
         fc=NAVY, color="white", fs=11, weight="bold")
     cw = 2.75
     xs = [0.15 + i * (cw + 0.2) for i in range(4)]
     line(ax, [W / 2, W / 2], [4.3, 3.95])
     line(ax, [xs[0] + cw / 2, xs[-1] + cw / 2], [3.95, 3.95])
-    for i, (name, kids) in enumerate(groups):
+    for i, name in enumerate(PHASES):
+        kids = [p for p in PACKAGES if p[5] == i]
         x = xs[i]
         line(ax, [x + cw / 2] * 2, [3.95, 3.7])
-        box(ax, x, 3.1, cw, 0.6, f"{name}\n{sum(k[2] for k in kids)} h", fc=PHASE[i], color="white",
+        box(ax, x, 3.1, cw, 0.6, f"{name}\n{sum(k[4] for k in kids)} h", fc=PHASE[i], color="white",
             fs=10.5, weight="bold")
         ys = [2.35 - j * 0.72 for j in range(len(kids))]
         line(ax, [x + 0.18] * 2, [3.1, ys[-1] + 0.29])
-        for y, (code, label, h) in zip(ys, kids):
+        for y, (code, label, d0, d1, h, _) in zip(ys, kids):
             line(ax, [x + 0.18, x + 0.35], [y + 0.29] * 2)
-            box(ax, x + 0.35, y, cw - 0.35, 0.58, f"{code}  {label}\n{h} h", fs=9.5)
+            box(ax, x + 0.35, y, cw - 0.35, 0.58, f"{code}  {label}\n{h} h · D{d0}–D{d1}", fs=9.5)
     save(fig, "fig-wbs.svg")
 
 
-# (d) Project plan: Gantt chart with review gates
+# (d) Project plan: Gantt chart by working day, with review gates
 def gantt():
-    rows = [
-        ("1.1 Define", [1], 0), ("1.2 Baseline", [1, 2], 0),
-        ("2.1 Trade study & interfaces", [3, 4], 1), ("2.2 Procurement & link checks", [2, 3, 4], 1),
-        ("3.1 Sensor adapters", [4, 5, 6], 2), ("3.2 Estimator & VR", [5, 6, 7], 2),
-        ("3.3 Integration", [7, 8, 9], 2), ("4.1 Test readiness", [8, 9], 3),
-        ("4.2 Verification & validation", [9, 10, 11], 3), ("4.3 Evidence & handover", [11, 12], 3),
-    ]
-    hours = [8, 7, 7, 8, 8, 8, 8, 7, 7, 7, 7, 6]
-    gates = [(2, "SRR"), (4, "PDR"), (7, "CDR"), (9, "Test release"), (12, "Final review")]
-    n = len(rows)
-    fig, ax = plt.subplots(figsize=(12, 5.4))
-    for i, (_, weeks, g) in enumerate(rows):
-        ax.barh(n - 1 - i, len(weeks), left=weeks[0] - 0.5, height=0.62, color=PHASE[g])
+    n = len(PACKAGES)
+    fig, ax = plt.subplots(figsize=(12, 5.6))
+    for k, h in enumerate(week_hours()):
+        ax.axvspan(5 * k + 0.5, 5 * k + 5.5, color=PALE if k % 2 == 0 else "white", zorder=0)
+        ax.text(5 * k + 3, -1.0, f"Week {k + 1} · {h} h", ha="center", va="top", fontsize=10.5,
+                weight="bold", color=MUTED)
+    for i, (code, name, d0, d1, _, g) in enumerate(PACKAGES):
+        ax.barh(n - 1 - i, d1 - d0 + 1, left=d0 - 0.5, height=0.62, color=PHASE[g], zorder=2)
     ax.set_yticks(range(n))
-    ax.set_yticklabels([r[0] for r in rows][::-1], fontsize=10.5, color=INK)
-    ax.set_xticks(range(1, 13))
-    ax.set_xticklabels([f"W{w}\n{h} h" for w, h in zip(range(1, 13), hours)], fontsize=9.5)
-    ax.set_xlim(0.5, 12.5)
+    ax.set_yticklabels([f"{p[0]} {p[1]}" for p in PACKAGES][::-1], fontsize=10.5, color=INK)
+    ax.set_xticks(range(1, DAYS + 1))
+    ax.set_xticklabels([f"D{d}" for d in range(1, DAYS + 1)], fontsize=8.5)
+    ax.set_xlim(0.5, DAYS + 0.5)
     ax.set_ylim(-0.6, n + 0.1)
-    for w, label in gates:
-        ax.axvline(w, color=PLUM, lw=1.1, ls=(0, (3, 3)), zorder=0)
-        ax.plot(w, n - 0.1, marker="D", color=PLUM, ms=8, clip_on=False)
-        ax.text(w, n + 0.35, label, ha="center", va="bottom", fontsize=9.5, color=PLUM, weight="bold")
-    ax.grid(axis="x", color=GRID, lw=0.8)
-    ax.set_axisbelow(True)
+    for d, label, _ in GATES:
+        ax.axvline(d, color=PLUM, lw=1.1, ls=(0, (3, 3)), zorder=1)
+        ax.plot(d, n - 0.1, marker="D", color=PLUM, ms=8, clip_on=False, zorder=3)
+        ax.text(d, n + 0.35, label, ha="center", va="bottom", fontsize=9.5, color=PLUM, weight="bold")
     ax.tick_params(length=0)
     ax.spines["left"].set_visible(False)
+    ax.spines["bottom"].set_visible(False)
     save(fig, "fig-gantt.svg")
 
 

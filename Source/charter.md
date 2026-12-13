@@ -6,4 +6,4 @@
 
 ## Milestones
 
-![Milestones: SRR W2, PDR W4, CDR W7, test release W9, final review W12](fig-milestones.svg)
+![Milestones: SRR day 4, PDR day 7, CDR day 11, test release day 15, final review day 20](fig-milestones.svg)
